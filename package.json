@@ -16,6 +16,7 @@
     "demo": "node --disable-warning=ExperimentalWarning src/cli.js demo",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
     "demo:serve": "node --disable-warning=ExperimentalWarning scripts/demo-server.mjs",
+    "dev": "node --disable-warning=ExperimentalWarning scripts/dev.mjs",
     "dist": "electron-builder"
   },
   "license": "MIT",
