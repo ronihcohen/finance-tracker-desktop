@@ -229,7 +229,8 @@ test('vault: encrypts at rest, wrong passphrase fails, lockout, sync uses it', a
   await v.create('correct horse battery', { BEINLEUMI_USERNAME: 'someone', BEINLEUMI_PASSWORD: 'S3cret-pass' });
   const raw = readFileSync(path, 'utf8');
   assert.ok(!raw.includes('S3cret') && !raw.includes('someone'), 'no plaintext on disk');
-  assert.equal(statSync(path).mode & 0o777, 0o600);
+  // Windows has no Unix file modes; there the file lives in the user's own AppData (per-user access).
+  if (process.platform !== 'win32') assert.equal(statSync(path).mode & 0o777, 0o600);
 
   const w = new Vault(path);
   for (let i = 0; i < 5; i++) await assert.rejects(w.unlock('wrong passphrase!'), /Wrong passphrase/);
