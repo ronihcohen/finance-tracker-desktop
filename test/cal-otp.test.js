@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import puppeteer from 'puppeteer';
 import { withCalQuickLogin } from '../src/cal-otp.js';
+import { CHROME, noBrowser } from './browser.js';
 
 const HOME = `<button id="ccLoginDesktopBtn" onclick="document.body.insertAdjacentHTML('beforeend','<iframe src=/connect.cal-online/index.html></iframe>')">כניסה לחשבון</button>`;
 const CONNECT = `<div id="send-otp" onclick="window.tab='otp'">כניסה מהירה</div><div id="regular-login">כניסה עם שם משתמש</div>
@@ -24,12 +25,12 @@ const CONNECT = `<div id="send-otp" onclick="window.tab='otp'">כניסה מהי
   };
 </script>`;
 
-test('Cal quick login: fills ID + card digits on the quick tab, asks for the code, retries a wrong one', { timeout: 60_000 }, async () => {
+test('Cal quick login: fills ID + card digits on the quick tab, asks for the code, retries a wrong one', { skip: noBrowser, timeout: 60_000 }, async () => {
   const srv = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end(req.url.includes('connect.cal-online') ? CONNECT : req.url === '/dashboard' ? '<h1>dashboard</h1>' : HOME);
   }).listen(0);
-  const b = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  const b = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
   try {
     const page = await b.newPage();
     await page.goto(`http://127.0.0.1:${srv.address().port}/`);

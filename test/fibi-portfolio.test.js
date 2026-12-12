@@ -5,8 +5,9 @@ import { mkdtempSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import puppeteer from 'puppeteer';
 import { discoverPortfolio } from '../src/fibi-portfolio.js';
+import { CHROME, noBrowser } from './browser.js';
 
-test('portfolio discovery saves the portal links and the securities pages, never throws', { timeout: 60_000 }, async () => {
+test('portfolio discovery saves the portal links and the securities pages, never throws', { skip: noBrowser, timeout: 60_000 }, async () => {
   const srv = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     if (req.url === '/sec') return res.end('<h1>תיק ניירות ערך</h1><div id="total">שווי התיק: 123,456.78 ₪</div>');
@@ -15,7 +16,7 @@ test('portfolio discovery saves the portal links and the securities pages, never
     res.end('<a href="/osh">עו"ש</a><a href="/sec">ניירות ערך</a><a href="/broken">שוק ההון</a><a href="javascript:void 0">x</a>' +
       '<li class="menu" onclick="document.body.innerHTML=\'<div>שווי תיק ההשקעות 98,765 ₪</div>\'">תיק השקעות</li>');
   }).listen(0);
-  const b = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  const b = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
   try {
     // Like after a real sync: the scraper's tab is gone; discovery reopens the portal itself.
     const dir = `${mkdtempSync(`${tmpdir()}/disc-`)}/fibi`;

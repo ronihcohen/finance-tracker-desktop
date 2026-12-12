@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { contactFor, phoenixScrape, savingsToProducts } from '../src/phoenix.js';
+import { noBrowser } from './browser.js';
 
 test('phoenix: mobile or email for the code', () => {
   assert.equal(contactFor('054-123-4567'), '0541234567');
@@ -49,7 +50,7 @@ document.getElementById('send').onclick = () => setTimeout(() => {
 // The personal area fetches its savings data after loading (the page text is not what's read).
 const HOME = `<h1>שלום</h1><script>setTimeout(() => fetch('/api/v1/info/policy/savings/active'), 800);</script>`;
 
-test('phoenix: ID + mobile, code in boxes (one wrong), reads the balances', { timeout: 60_000 }, async () => {
+test('phoenix: ID + mobile, code in boxes (one wrong), reads the balances', { skip: noBrowser, timeout: 60_000 }, async () => {
   const srv = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     const port = srv.address().port;

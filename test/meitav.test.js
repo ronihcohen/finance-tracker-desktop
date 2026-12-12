@@ -5,6 +5,7 @@ import { parseBalances, splitPhone, meitavScrape } from '../src/meitav.js';
 import { openDb } from '../src/db.js';
 import { ingest } from '../src/ingest.js';
 import { netWorth } from '../src/reports.js';
+import { noBrowser } from './browser.js';
 
 test('meitav: phone split, balances read from the personal area text', () => {
   assert.deepEqual(splitPhone('054-123-4567'), { prefix: '054', rest: '1234567' });
@@ -41,7 +42,7 @@ const item = (name, v, cls = '') => `<div class="mainInfoItem ${cls}"><div class
 const HOME = `<h1>שלום</h1><div class="Kupot">${item('סה"כ חיסכון בגמל ופנסיה', '₪510,000', 'totalItem')}${item('קרנות השתלמות', '₪98,765')}${item('קרנות פנסיה', '₪412,345')}</div>
 <script>setTimeout(() => document.querySelectorAll('input[data-v]').forEach((i) => { i.value = i.dataset.v; }), 800);</script>`;
 
-test('meitav: login with ID + phone, SMS code (one wrong), reads the balances', { timeout: 60_000 }, async () => {
+test('meitav: login with ID + phone, SMS code (one wrong), reads the balances', { skip: noBrowser, timeout: 60_000 }, async () => {
   const srv = http.createServer((req, res) => { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(req.url === '/home' ? HOME : LOGIN); }).listen(0);
   try {
     const codes = ['000000', '123456'];

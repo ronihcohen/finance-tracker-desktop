@@ -12,7 +12,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        include:
+          # The browser tests drive the Chrome each runner comes with, so the scrapers' browser
+          # automation is checked on every system the app ships for.
+          - os: windows-latest
+            chrome: C:\Program Files\Google\Chrome\Application\chrome.exe
+          - os: macos-latest
+            chrome: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+          - os: ubuntu-latest
+            chrome: /usr/bin/google-chrome
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -22,9 +30,14 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Ubuntu 24.04 blocks the namespaces Chrome's sandbox uses.
+      - if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm test
+        timeout-minutes: 10
         env:
           TZ: Asia/Jerusalem
+          PUPPETEER_EXECUTABLE_PATH: ${{ matrix.chrome }}
       # Installs run without scripts (.npmrc); electron-builder fetches Electron itself.
       - run: npx electron-builder --publish always
         env:

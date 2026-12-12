@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer';
 import http from 'node:http';
 import { handleOtp } from '../src/fibi-otp.js';
+import { CHROME, noBrowser } from './browser.js';
 
 const PAGE = `<!doctype html><html dir="rtl"><body><div id="loginDiv"></div><script>
   const div = document.getElementById('loginDiv');
@@ -34,7 +35,7 @@ async function withPage(fn) {
     if (req.url === '/home') return setTimeout(() => res.end('<div id="card-header">ok</div>'), 400);
     res.end(PAGE);
   }).listen(0);
-  const b = await puppeteer.launch({ executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || '/usr/bin/chromium', headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const b = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   try {
     const p = await b.newPage();
     await p.goto(`http://127.0.0.1:${srv.address().port}/`);
@@ -45,7 +46,7 @@ async function withPage(fn) {
   }
 }
 
-test('FIBI OTP: picks the preferred phone, retries a wrong code, logs in', { timeout: 60_000 }, () => withPage(async (p) => {
+test('FIBI OTP: picks the preferred phone, retries a wrong code, logs in', { skip: noBrowser, timeout: 60_000 }, () => withPage(async (p) => {
   await p.evaluate(() => setTimeout(window.showTargets, 300));
   const asked = [];
   const answers = ['000000', '123456'];
@@ -63,7 +64,7 @@ test('FIBI OTP: picks the preferred phone, retries a wrong code, logs in', { tim
   assert.deepEqual(asked.map((r) => [r.type, r.phone, r.attempt]), [['code', '******4567', 1], ['code', '******4567', 2]]);
 }));
 
-test('FIBI OTP: asks which phone when there is no preference', { timeout: 60_000 }, () => withPage(async (p) => {
+test('FIBI OTP: asks which phone when there is no preference', { skip: noBrowser, timeout: 60_000 }, () => withPage(async (p) => {
   await p.evaluate(() => window.showTargets());
   const asked = [];
   let sent;
@@ -77,7 +78,7 @@ test('FIBI OTP: asks which phone when there is no preference', { timeout: 60_000
   assert.equal(sent, '******5635');
 }));
 
-test('FIBI OTP: gives up after 3 wrong codes; no code screen means nothing to do', { timeout: 90_000 }, async () => {
+test('FIBI OTP: gives up after 3 wrong codes; no code screen means nothing to do', { skip: noBrowser, timeout: 90_000 }, async () => {
   await withPage(async (p) => {
     await p.evaluate(() => window.showTargets());
     await assert.rejects(handleOtp(p, { preferredPhone: '4567', ask: async () => '111111' }), /rejected the code 3 times/);
