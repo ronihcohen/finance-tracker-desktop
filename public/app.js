@@ -1759,6 +1759,11 @@ pages.retire = async () => {
     const potName = (id) => potRec(id)?.name ?? id;
     const shortName = (id) => potRec(id)?.short ?? potName(id).replace(/^Cash \((.*)\)$/, 'Cash').replace(/^Index fund.*$/, 'Index fund').replace(/^(Meitav|Phoenix) /, '').replace(/ \(RSUs\)$/, '');
     let hidden = 0;
+    // An event tag: its words, and the amount kept together on one line ("Replacing the car" / "−₪120.0k").
+    const evTag = (n) => {
+      const m = /^(.*?)(?:\s*[·:]\s*|\s+)([+−-]?₪[\d.,]+[kM]?(?:\/mo)?)$/.exec(n.t);
+      return `<span class="rt-ev ${n.c}"><bdi class="rt-ev-t">${esc(m ? m[1] : n.t)}</bdi>${m ? `<span class="rt-ev-a">${esc(m[2])}</span>` : ''}</span>`;
+    };
     const rows = sl.years.map((yy, i) => {
       const prevY = sl.years[i - 1];
       const news = [];
@@ -1773,7 +1778,7 @@ pages.retire = async () => {
           const startsMidYear = partial && (has(nextY, p2.name) || i === sl.years.length - 1);
           news.push({ t: i === 0 && !startsMidYear ? `${p2.name} · ${amt}` : `${p2.name} starts${startsMidYear ? ` ${MON[12 - p2.months]}` : ''} · ${amt}`, c: 'in' });
         }
-        if (nextY && !has(nextY, p2.name) && has(prevY, p2.name)) news.push({ t: `${p2.name} ends ${MON[(p2.months ?? 12) - 1]}`, c: '' });
+        if (nextY && !has(nextY, p2.name) && has(prevY, p2.name)) news.push({ t: `${p2.name} ends${MON[(p2.months ?? 12) - 1] ? ` ${MON[(p2.months ?? 12) - 1]}` : ''}`, c: '' });
       }
       if (yy.down) news.push({ t: yy.sales.some((x) => potRec(x.id)?.safe || x.id === 'cushion') ? 'Stocks down: spent from the cushion' : 'Stocks down', c: 'out' });
       if (yy.toCushion >= 1000) news.push({ t: i === 0 ? `Cushion set up: ${kShort(yy.toCushion)} into bonds & cash` : `Cushion topped up +${kShort(yy.toCushion)}`, c: '' });
@@ -1796,10 +1801,10 @@ pages.retire = async () => {
       const f = fx(yy);
       const k = (v) => kShort(v * f);
       const m = (v) => money(v * f);
-      return `<tr class=""${news.length ? 'ev' : ''}${yy.short ? ' short' : ''}">
-        <td><b>${yy.year}</b> <span class="muted small">age ${yy.age}</span>${news.length ? `<div class="rt-evs">${news.map((n) => `<span class="rt-ev ${n.c}"><bdi>${esc(n.t)}</bdi></span>`).join('')}</div>` : ''}</td>
+      return `<tr class="${news.length ? 'ev' : ''}${yy.short ? ' short' : ''}">
+        <td><b>${yy.year}</b> <span class="muted small">age ${yy.age}</span>${news.length ? `<div class="rt-evs">${news.map(evTag).join('')}</div>` : ''}</td>
         <td class="right num" data-label="Spend">${k(yy.spend + yy.paid)}</td>
-        <td class="right num pos" data-label="Comes in" title="${esc(yy.parts.map((x) => `${x.name} ${m(x.monthly)}/mo${x.months ? ` × ${x.months} months` : ''}`).join('\n'))}">${yy.income + Math.max(0, yy.lump) ? `+${k(yy.income + Math.max(0, yy.lump))}` : '—'}</td>
+        <td class="right num ${yy.income + Math.max(0, yy.lump) < 0 ? 'neg' : 'pos'}" data-label="Comes in" title="${esc(yy.parts.map((x) => `${x.name} ${m(x.monthly)}/mo${x.months ? ` × ${x.months} months` : ''}`).join('\n'))}">${(() => { const v = yy.income + Math.max(0, yy.lump); return Math.abs(v) < 0.5 ? '—' : v > 0 ? `+${k(v)}` : `−${k(-v)}`; })()}</td>
         <td class="right num" data-label="From savings"><b>${take > 0 ? k(take) : '—'}</b></td>
         <td data-label="Sold">${shown.map((x) => `<span class="src src-${potKind(x.id)}" title="${esc(potName(x.id))}${potRec(x.id)?.where ? ` (${esc(potRec(x.id).where)})` : ''}: sell ${m(x.gross)}, tax ${m(x.tax)}"><bdi>${esc(shortName(x.id))}</bdi> ${k(x.gross)}</span>`).join('')}${sales.length > 3 ? `<button type="button" class="src src-more" data-act="sales-more" data-year="${yy.year}" aria-expanded="${open}" title="${open ? 'Show fewer' : esc(sales.slice(3).map((x) => `${shortName(x.id)} ${k(x.gross)}`).join(', '))}">${open ? 'less' : `+${sales.length - 3} more`}</button>` : ''}${!sales.length ? `<span class="muted small">${take > 0 ? '' : 'income covers it'}</span>` : ''}${yy.short ? `<span class="src src-short">short ${k(yy.short)}</span>` : ''}</td>
         <td class="right num" data-label="Left">${yy.left >= 1 ? k(yy.left) : '—'}</td></tr>`;

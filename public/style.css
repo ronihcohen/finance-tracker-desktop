@@ -566,6 +566,7 @@ th.right .sort { flex-direction: row-reverse; }
 .plan-facts > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
 .plan-facts b { font-size: 20px; }
 .t-yby td { vertical-align: top; }
+.t-yby th:first-child, .t-yby td:first-child { min-width: 210px; }
 .t-yby tr.ev td { background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
 .t-yby tr.short td { background: color-mix(in srgb, var(--bad) 10%, transparent); }
 .yby-ev { color: var(--accent); margin-top: 2px; }
@@ -579,6 +580,8 @@ th.right .sort { flex-direction: row-reverse; }
   .plan-facts > div > span:last-child { flex-basis: 100%; }
   /* Each year becomes a card: year + left, then the sums, then the sources. */
   .t-yby tr { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "yr yr left" "sp in fr" "src src src"; row-gap: 6px; }
+  .t-yby td:first-child { min-width: 0; }
+  .t-yby .rt-evs { flex-direction: row; flex-wrap: wrap; }
   .t-yby td:nth-child(1) { grid-area: yr; } .t-yby td:nth-child(2) { grid-area: sp; } .t-yby td:nth-child(3) { grid-area: in; }
   .t-yby td:nth-child(4) { grid-area: fr; } .t-yby td:nth-child(5) { grid-area: src; } .t-yby td:nth-child(6) { grid-area: left; text-align: end; }
   .t-yby td:nth-child(2), .t-yby td:nth-child(3), .t-yby td:nth-child(4) { text-align: start; }
@@ -743,11 +746,14 @@ th.right .sort { flex-direction: row-reverse; }
 .rt-more { margin: 8px 0 0; }
 .rt-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 10px; }
 .rt-choice .rt-sec-h { margin-bottom: 6px; }
-.rt-evs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.rt-ev { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
-.rt-ev.in { color: var(--good); border-color: color-mix(in srgb, var(--good) 35%, transparent); }
-.rt-ev.out { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
-.rt-ev.bad { color: #fff; background: var(--bad); border-color: var(--bad); }
+.rt-evs { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 6px; }
+.rt-ev { display: inline-flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; max-width: 100%; font-size: 11.5px; line-height: 1.35; font-weight: 600;
+  padding: 3px 8px; border-radius: 6px; border: 0; border-inline-start: 3px solid var(--line); background: color-mix(in srgb, var(--muted) 9%, transparent); color: var(--ink); }
+.rt-ev-a { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+.rt-ev.in { border-inline-start-color: var(--good); background: color-mix(in srgb, var(--good) 11%, transparent); color: color-mix(in srgb, var(--good) 75%, var(--ink)); }
+.rt-ev.out { border-inline-start-color: var(--warn); background: color-mix(in srgb, var(--warn) 12%, transparent); color: color-mix(in srgb, var(--warn) 70%, var(--ink)); }
+.rt-ev.bad { border-inline-start-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); font-weight: 700; }
+.rt-ev.bad::before { content: "⚠"; margin-inline-end: 2px; }
 .rt-tabs .t-yby tr.ev td { background: none; }
 
 .rt-steps { list-style: none; margin: 14px 0 0; padding: 0; position: relative; }
