@@ -1,6 +1,6 @@
 {
   "name": "finance-tracker-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Desktop personal finance app for Israeli banks and credit cards: income, expenses, budgets, savings and debt, synced with israeli-bank-scrapers. Everything stays on your computer.",
   "type": "module",
