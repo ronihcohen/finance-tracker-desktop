@@ -13,8 +13,8 @@ jobs:
       # Installs run without scripts (.npmrc), so puppeteer brings no browser: use the runner's Chrome.
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
