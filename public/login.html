@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Finance · Sign in</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Finance">
+  <meta name="theme-color" content="#f5f6f4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1412" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/login.js" type="module"></script>
+</head>
+<body class="login">
+  <div class="card login-card">
+    <h1>₪ Finance</h1>
+    <button class="primary" id="passkey" hidden>Sign in with passkey</button>
+    <p class="muted small" id="status" role="status"></p>
+    <div class="divider" id="or" hidden>or</div>
+    <form method="post" action="/login" id="pw" hidden>
+      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+      <p class="bad small" id="bad" hidden>Wrong password.</p>
+      <button class="primary" id="pw-btn">Sign in</button>
+    </form>
+  </div>
+</body>
+</html>

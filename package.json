@@ -1,0 +1,101 @@
+{
+  "name": "finance-tracker-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop personal finance app for Israeli banks and credit cards: income, expenses, budgets, savings and debt, synced with israeli-bank-scrapers. Everything stays on your computer.",
+  "type": "module",
+  "main": "electron/main.mjs",
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "scripts": {
+    "app": "electron .",
+    "electron:install": "node node_modules/electron/install.js",
+    "start": "node --disable-warning=ExperimentalWarning src/main.js",
+    "sync": "node --disable-warning=ExperimentalWarning src/cli.js sync",
+    "demo": "node --disable-warning=ExperimentalWarning src/cli.js demo",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "demo:serve": "node --disable-warning=ExperimentalWarning scripts/demo-server.mjs",
+    "dist": "electron-builder"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@puppeteer/browsers": "2.13.2",
+    "chart.js": "4.5.0",
+    "croner": "10.0.1",
+    "express": "5.1.0",
+    "israeli-bank-scrapers": "6.13.0",
+    "puppeteer": "24.43.1",
+    "puppeteer-core": "24.43.1"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "productName": "Finance Tracker",
+  "author": "ronihcohen",
+  "homepage": "https://github.com/ronihcohen/finance-tracker-desktop",
+  "build": {
+    "appId": "io.github.ronihcohen.financetracker",
+    "productName": "Finance Tracker",
+    "artifactName": "Finance-Tracker-${version}-${os}-${arch}.${ext}",
+    "asar": false,
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "src/**",
+      "public/**",
+      "package.json",
+      "!**/*.test.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.finance",
+      "identity": "-"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "Office"
+    },
+    "publish": {
+      "provider": "github"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronihcohen/finance-tracker-desktop.git"
+  }
+}

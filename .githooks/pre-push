@@ -1,0 +1,15 @@
+#!/bin/sh
+# Before every push: run the whole test suite; if anything fails, the push stops.
+# Skip it once (not recommended): git push --no-verify
+cd "$(git rev-parse --show-toplevel)" || exit 1
+command -v npm >/dev/null 2>&1 || { [ -s "$HOME/.nvm/nvm.sh" ] && . "$HOME/.nvm/nvm.sh"; }
+log=$(mktemp)
+echo "pre-push: running the tests…"
+if npm test >"$log" 2>&1; then
+  grep -E '^ℹ (pass|fail)' "$log" | tr '\n' ' '; echo
+  rm -f "$log"
+  exit 0
+fi
+grep -E '^✖|AssertionError|Error:' "$log" | head -40
+echo "pre-push: tests failed, push stopped (full output: $log)"
+exit 1
