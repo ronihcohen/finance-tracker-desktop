@@ -82,6 +82,7 @@ your own rules win, and a category you set by hand is never overridden.
 npm ci                  # .npmrc: exact versions, no install scripts
 npm run electron:install
 npm run app             # run the desktop app from source
+npm run dev             # live reload on made-up data: http://localhost:8196
 npm test
 npm run dist            # build an installer for this computer into dist/
 ```

@@ -25,6 +25,6 @@ if (!existsSync(dbFile)) {
 }
 // Only what it needs: not your .env (NO_ENV_FILE), and its own folders, so no real login can reach it.
 const env = { PATH: process.env.PATH, HOME: process.env.HOME, TZ: process.env.TZ ?? 'Asia/Jerusalem', NO_ENV_FILE: '1', DB_PATH: dbFile, VAULT_PATH: join(root, 'data', 'demo-vault.json'), SHOTS_DIR: join(root, 'data', 'demo-shots'), BROWSER_PROFILES: join(root, 'data', 'demo-profiles'), DISCOVERY_DIR: join(root, 'data', 'demo-discovery'),
-  SCRAPER: 'fake', SYNC_CRON: 'off', PORT: port, APP_PASSWORD: '', PUBLIC_ORIGIN: `http://localhost:${port}`, COMPANIES: 'beinleumi,visaCal' };
+  SCRAPER: 'fake', SYNC_CRON: 'off', PORT: port, APP_PASSWORD: '', PUBLIC_ORIGIN: `http://localhost:${port}`, COMPANIES: 'beinleumi,visaCal', ...(process.env.HOST && { HOST: process.env.HOST }) };
 console.log(`Demo with made-up data on port ${port}`);
 spawn(process.execPath, ['--disable-warning=ExperimentalWarning', join(root, 'src', 'main.js')], { env, stdio: 'inherit' }).on('exit', (c) => process.exit(c ?? 0));
